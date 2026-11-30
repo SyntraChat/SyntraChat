@@ -117,6 +117,48 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("workspace", () => {
+  it("collapses folders while search reveals matches and preserves collapse afterwards", async () => {
+    const data = structuredClone(initial);
+    data.settings.accounts[0]!.details.folder = "Friends";
+    vi.mocked(api.snapshot).mockResolvedValue(data);
+    const user = userEvent.setup();
+    render(<App />);
+    const folder = await screen.findByRole("button", { name: "Friends 1" });
+    await user.click(folder);
+    expect(folder.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen.queryByRole("heading", { name: "Discord Personal" }),
+    ).toBeNull();
+    await user.type(screen.getByLabelText("Find an account"), "Personal");
+    expect(
+      screen.getByRole("heading", { name: "Discord Personal" }),
+    ).toBeTruthy();
+    expect(folder.getAttribute("aria-expanded")).toBe("true");
+    await user.clear(screen.getByLabelText("Find an account"));
+    expect(folder.getAttribute("aria-expanded")).toBe("false");
+    await user.click(folder);
+    await user.click(screen.getByRole("button", { name: "Open account" }));
+    await waitFor(() => expect(api.open).toHaveBeenCalledWith("account-1"));
+  });
+  it.each([
+    ["loading", "Loading…"],
+    ["loaded", "Page loaded"],
+    ["blocked", "Navigation blocked"],
+    ["unknown", "Tab open"],
+  ])(
+    "shows %s accurately in the rail and account row",
+    async (state, label) => {
+      const data = structuredClone(initial);
+      data.openAccounts = ["account-1"];
+      if (state !== "unknown")
+        data.viewStates["account-1"] = { state, message: null };
+      vi.mocked(api.snapshot).mockResolvedValue(data);
+      render(<App />);
+      await screen.findByRole("heading", { name: "Discord Personal" });
+      expect(screen.getByTitle(label)).toBeTruthy();
+      expect(screen.getByText(`Discord · ${label}`)).toBeTruthy();
+    },
+  );
   it("filters a workspace and sends workspace selection through the native boundary", async () => {
     const data = structuredClone(initial);
     data.settings.workspaces = [{ id: "work", name: "Work" }];
@@ -347,11 +389,33 @@ describe("workspace", () => {
     await screen.findByRole("heading", { name: "Discord Personal" });
     await user.keyboard("{Control>}k{/Control}");
     const dialog = screen.getByRole("dialog", { name: "Quick switch" });
-    await user.type(within(dialog).getByRole("textbox"), "Personal");
+    await user.type(within(dialog).getByRole("combobox"), "Personal");
     await user.click(
-      within(dialog).getByRole("button", { name: "Discord Personal" }),
+      within(dialog).getByRole("option", { name: /Discord Personal/ }),
     );
     await waitFor(() => expect(api.open).toHaveBeenCalledWith("account-1"));
+  });
+  it("restores search focus after the native child-view hide operation finishes", async () => {
+    let finishHide: (() => void) | undefined;
+    vi.mocked(api.contentVisible).mockImplementation((visible) =>
+      visible
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            finishHide = resolve;
+          }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Discord Personal" });
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = screen.getByRole("dialog", { name: "Quick switch" });
+    within(dialog).getByRole("button", { name: "Close dialog" }).focus();
+    await act(async () => {
+      finishHide!();
+    });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(dialog).getByRole("combobox")),
+    );
   });
   it("passes automated structural accessibility checks", async () => {
     render(<App />);

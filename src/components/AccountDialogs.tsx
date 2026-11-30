@@ -7,7 +7,8 @@ import {
   Settings2,
   X,
 } from "lucide-react";
-import type { Account, AccountDetails, Snapshot } from "../api";
+import type { Account, AccountDetails, Snapshot, Workspace } from "../api";
+import { AccountIcon } from "./AccountIcon";
 import { accountImage } from "../workspaces";
 import { zoomSteps } from "../tabs";
 
@@ -208,6 +209,7 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    dialog?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => dialog?.close();
   }, []);
   return (
@@ -237,54 +239,135 @@ export function Modal({
 
 export function Palette({
   accounts,
+  workspaces,
   busy,
   choose,
   appearance,
   add,
 }: {
   accounts: Account[];
+  workspaces: Workspace[];
   busy: boolean;
   choose: (a: Account) => void;
   appearance: () => void;
   add: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(0);
+  const listId = useId();
+  const normalized = query.trim().toLowerCase();
+  const results = [
+    ...[...accounts]
+      .sort((a, b) => Number(b.details.pinned) - Number(a.details.pinned))
+      .map((a) => {
+        const workspace = workspaces.find(
+          (w) => w.id === a.details.workspaceId,
+        )?.name;
+        const context = [workspace, a.details.folder, a.serviceId]
+          .filter(Boolean)
+          .join(" · ");
+        return {
+          id: a.id,
+          label: a.name,
+          context,
+          icon: <AccountIcon account={a} />,
+          run: () => choose(a),
+        };
+      }),
+    {
+      id: "settings",
+      label: "Appearance settings",
+      context: "",
+      icon: <Settings2 size={16} />,
+      run: appearance,
+    },
+    {
+      id: "add",
+      label: "Add account",
+      context: "",
+      icon: <Plus size={16} />,
+      run: add,
+    },
+  ].filter((item) =>
+    `${item.label} ${item.context}`.toLowerCase().includes(normalized),
+  );
+  const index = Math.min(selected, Math.max(0, results.length - 1));
+  useEffect(() => {
+    document
+      .getElementById(`${listId}-${index}`)
+      ?.scrollIntoView?.({ block: "nearest" });
+  }, [listId, index, normalized]);
   return (
     <div className="palette">
       <label>
         <Search size={18} />
         <input
           autoFocus
+          data-autofocus
+          role="combobox"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-activedescendant={
+            results.length ? `${listId}-${index}` : undefined
+          }
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelected(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || !results.length) return;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              setSelected(
+                (index + (e.key === "ArrowDown" ? 1 : results.length - 1)) %
+                  results.length,
+              );
+            }
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (!busy) results[index]?.run();
+            }
+          }}
           placeholder="Search accounts and actions…"
           aria-label="Search commands"
         />
       </label>
-      {accounts
-        .filter((a) =>
-          `${a.name} ${a.serviceId}`
-            .toLowerCase()
-            .includes(query.toLowerCase()),
-        )
-        .map((a) => (
-          <button key={a.id} disabled={busy} onClick={() => choose(a)}>
-            {a.name}
-            <ArrowUpRight size={16} />
+      <div
+        className="palette-results"
+        id={listId}
+        role="listbox"
+        aria-label="Accounts and actions"
+        aria-busy={busy}
+      >
+        {results.map((item, n) => (
+          <button
+            key={item.id}
+            id={`${listId}-${n}`}
+            role="option"
+            aria-selected={n === index}
+            tabIndex={-1}
+            disabled={busy}
+            onClick={item.run}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <span className="palette-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="palette-label">
+              {item.label}
+              {item.context && <small>{item.context}</small>}
+            </span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </button>
         ))}
-      {"appearance settings".includes(query.toLowerCase()) && (
-        <button onClick={appearance}>
-          <Settings2 size={16} /> Appearance settings
-        </button>
-      )}
-      {"add account".includes(query.toLowerCase()) && (
-        <button onClick={add}>
-          <Plus size={16} /> Add account
-        </button>
+      </div>
+      {!results.length && (
+        <p role="status">No accounts or actions match “{query.trim()}”.</p>
       )}
       <small>
-        <Command size={12} /> Ctrl+K to open · Escape to close
+        <Command size={12} /> ↑↓ to select · Enter to open · Escape to close
       </small>
     </div>
   );

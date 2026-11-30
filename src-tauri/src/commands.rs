@@ -409,7 +409,15 @@ pub fn show_home(caller: Webview, app: AppHandle, state: State<AppState>) -> Res
 #[tauri::command]
 pub fn set_content_visible(caller: Webview, app: AppHandle, visible: bool) -> Result<()> {
     trusted(&caller)?;
-    views::set_visible(&app, visible)
+    views::set_visible(&app, visible)?;
+    if !visible
+        && app
+            .get_window("main")
+            .is_some_and(|window| window.is_visible().unwrap_or(false))
+    {
+        caller.set_focus().map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 #[tauri::command]

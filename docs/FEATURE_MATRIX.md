@@ -10,6 +10,9 @@
 | Service registry | 15 experimental web entries; Mattermost/Zulip accept a server HTTPS URL; no authenticated messaging certification |
 | Dark/light/OLED/midnight/system and accent | Implemented; persistence unit tests; full visual/theme native test pending |
 | Ctrl+K, account search, keyboard dialog escape | Implemented; interaction tests and native Ctrl+K smoke test |
+| Keyboard quick-switch selection and context search | Arrow keys/Enter, pinned-first results, workspace/folder metadata, IME protection and native dialog-focus recovery; component and Windows native checks |
+| Collapsible folder groups | Counts, keyboard-accessible toggles and search reveal; collapse retained per workspace while the overview stays mounted |
+| Per-account loading status | Rail and rows distinguish loading/loaded/blocked/open; late page completion cannot clear a blocked-origin warning |
 | Diagnostics, actual loaded view count, Quit | Implemented; engine version/memory/startup unknown |
 | Versioned settings, atomic saving | Schema 1 to 2 migration tested; invalid/corrupt/future schemas rejected without overwriting; no Electron session import |
 | Account reorder, color tags, native menus, sidebar/top tabs | Implemented; Windows native drag/menu/layout/restart smoke tests; backend validation tests |
@@ -27,5 +30,5 @@
 | Update channels, signed network updates | Contract researched; verification core in installer; no client update manager |
 | Installers and packaging | Installer repository owns native Setup/PKG, DEB/RPM/Arch/AppImage/Flatpak, CLI scripts and Linux GUI wrapper; preview build gates apply |
 | Linux runtime, macOS | Native release build checks; macOS 14+ UUID data stores implemented; authenticated runtime not certified |
-| CI | Frontend, Rust checks and native Windows/Linux/macOS builds; release builds verified for 0.1.0; development run status recorded separately |
+| CI | Frontend, Rust checks and native Windows/Linux/macOS builds; release builds verified for 0.1.0 and 0.2.0; development run status recorded separately |
 | Stable-release acceptance | Not satisfied |

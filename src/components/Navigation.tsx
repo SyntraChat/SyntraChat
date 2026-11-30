@@ -4,6 +4,7 @@ import { type Snapshot } from "../api";
 import { AccountIcon } from "./AccountIcon";
 import { workspaceAccounts } from "../workspaces";
 import { moveTab } from "../tabs";
+import { accountLoadLabel } from "../loadState";
 export type Page = "accounts" | "appearance" | "diagnostics";
 
 type Props = {
@@ -130,7 +131,11 @@ export function Navigation({
               <AccountIcon account={account} />
               <span className="tab-label">{account.name}</span>
               {data.openAccounts.includes(account.id) && (
-                <span className="status-dot" title="Loaded" />
+                <span
+                  className="status-dot"
+                  data-state={data.viewStates[account.id]?.state}
+                  title={accountLoadLabel(data, account.id)}
+                />
               )}
             </button>
           ))}

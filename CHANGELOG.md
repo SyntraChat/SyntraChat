@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Quick switch supports arrow-key selection and Enter, pinned-first results,
+  workspace/folder search, account images and a scrollable result list.
+- Keep search focused after opening a dialog and hiding native account views.
+- Account folders collapse with counts; search reveals hidden matches without
+  changing the collapsed state for that workspace while the overview stays open.
+- Rail and account rows distinguish loading, loaded, blocked and open tabs.
+- Keep blocked-navigation warnings when the original page finishes loading late.
+
 ## 0.2.0 — 2026-11-26 preview
 
 - Added workspaces, folder groups, pinned accounts and validated custom account images.

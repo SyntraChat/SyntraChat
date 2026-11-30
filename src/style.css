@@ -218,8 +218,17 @@ p {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #64bc9b;
+  background: var(--muted);
   border: 1px solid var(--rail);
+}
+.status-dot[data-state="loaded"] {
+  background: #64bc9b;
+}
+.status-dot[data-state="loading"] {
+  background: #e1b95a;
+}
+.status-dot[data-state="blocked"] {
+  background: #ec7f86;
 }
 .rail-bottom {
   display: flex;
@@ -464,10 +473,46 @@ dialog::backdrop {
   border: 0;
   background: transparent;
 }
-.palette > button {
+.palette-results {
+  max-height: min(360px, 48dvh);
+  overflow-y: auto;
+}
+.palette-results > button {
   justify-content: space-between;
   width: 100%;
   border: 0;
+}
+.palette-results > button[aria-selected="true"] {
+  background: var(--hover);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.palette-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  flex-shrink: 0;
+}
+.palette-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.palette-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.palette-label small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .palette > small {
   display: flex;
@@ -546,6 +591,13 @@ main {
   color: var(--muted);
   font-size: 11px;
   padding: 18px 0 4px;
+  border: 0;
+  background: transparent;
+  gap: 6px;
+  border-radius: 0;
+}
+.folder-label span {
+  opacity: 0.7;
 }
 :root[data-density="comfortable"] .account-row {
   min-height: 76px;

@@ -1,5 +1,26 @@
 # Verification record
 
+## Keyboard navigation and folder organization — 2026-11-30
+
+- Frontend: 41 tests pass. New coverage includes arrow selection/wrapping, pinned
+  results, workspace/folder search, empty results, busy guards, IME Enter, accessible
+  combobox/listbox roles and asynchronous dialog focus recovery. Folder tests cover
+  collapse, search reveal and restoring collapse when search is cleared.
+- Rust: blocked navigation remains visible after a late page-finished callback;
+  a new page-start event clears the warning and allows recovery. Fifteen unit tests
+  plus the unchanged capability regression test passed locally.
+- Windows native preview: collapsed the Testing folder, searched for its account,
+  cleared search and observed collapse retained. Ctrl+K then ArrowDown/Enter opened
+  Discord Work inside the same window. From that embedded page, Ctrl+K focused search
+  immediately; typing a folder name filtered correctly without clicking the input.
+- Fixed focus at both boundaries: after showModal and after hiding native child
+  views, with DOM focus deferred to the next frame after native focus is restored.
+- Development version is 0.2.1-dev.1. No settings schema or account/profile paths
+  changed; no credentials entered, accounts removed or messages sent.
+
+Folder collapse is temporary UI state, not a saved preference. Linux/macOS desktop
+focus behavior still needs runtime checks; automated native builds are checked in CI.
+
 ## 0.2 development batch — 2026-11-26
 
 - Frontend: 29 tests pass, including workspace filtering/removal confirmation,

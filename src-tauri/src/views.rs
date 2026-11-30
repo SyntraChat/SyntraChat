@@ -21,15 +21,27 @@ pub struct LoadState {
     pub message: Option<String>,
 }
 
+impl LoadState {
+    fn update(&mut self, state: &str, message: Option<String>) -> bool {
+        // The original page may finish after its cross-origin redirect was rejected.
+        if self.state == "blocked" && state == "loaded" {
+            return false;
+        }
+        self.state = state.into();
+        self.message = message;
+        true
+    }
+}
+
 pub fn load_state(app: &AppHandle, id: Uuid, state: &str, message: Option<String>) {
     if let Ok(mut loads) = app.state::<Workspace>().loads.lock() {
-        loads.insert(
-            id,
-            LoadState {
-                state: state.into(),
-                message,
-            },
-        );
+        let current = loads.entry(id).or_insert_with(|| LoadState {
+            state: String::new(),
+            message: None,
+        });
+        if !current.update(state, message) {
+            return;
+        }
     }
     let _ = app.emit_to(
         EventTarget::Webview {
@@ -101,6 +113,21 @@ pub fn set_visible(app: &AppHandle, visible: bool) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn late_page_finish_keeps_blocked_warning_until_a_new_load_starts() {
+        let mut state = LoadState {
+            state: "loading".into(),
+            message: None,
+        };
+        assert!(state.update("blocked", Some("Different origin".into())));
+        assert!(!state.update("loaded", None));
+        assert_eq!(state.state, "blocked");
+        assert_eq!(state.message.as_deref(), Some("Different origin"));
+        assert!(state.update("loading", None));
+        assert!(state.message.is_none());
+        assert!(state.update("loaded", None));
+        assert_eq!(state.state, "loaded");
+    }
     #[test]
     fn content_leaves_rail_and_toolbar_visible_at_every_size() {
         assert_eq!(

@@ -4,7 +4,7 @@ An independently authored multi-messenger workspace using **Tauri 2, Rust and st
 TypeScript/React**. Windows and Linux are the primary targets. No Electron runtime,
 bundled Chromium or background HTTP server.
 
-**0.2.0 preview — not a stable release.** The Windows application builds and
+**0.2.1 development preview — latest packaged release: 0.2.0.** The Windows application builds and
 has been smoke-tested. Accounts open as native child WebViews in the main window. Logged-in
 messaging, persistent login isolation, Linux runtime behavior, voice, media,
 notifications and installation/update lifecycle are not certified.
@@ -20,6 +20,9 @@ account images, font/spacing/color controls, and validated theme import/export. 
 settings include a tray, optional close-to-tray, launch at login, a configurable global
 show/hide shortcut and session restoration. These options default off. Mattermost and
 Zulip accept your server's HTTPS URL; all service presets remain experimental.
+
+Development adds keyboard selection in Quick switch, workspace/folder search,
+collapsible account folders, accurate per-tab loading indicators and dialog-focus fixes.
 
 Settings migrate from schema 1 to 2 when saved. Existing account IDs and session stores
 are retained. Older 0.1 clients cannot read schema 2; back up settings before downgrading.

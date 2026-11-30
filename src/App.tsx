@@ -270,6 +270,14 @@ export function App() {
     if (!data) return;
     void api
       .contentVisible(!overlayOpen && !error && !blocked)
+      .then(() => {
+        // Hiding native child views can reset focus after the dialog has mounted.
+        window.requestAnimationFrame(() => {
+          document
+            .querySelector<HTMLElement>("dialog[open] [data-autofocus]")
+            ?.focus();
+        });
+      })
       .catch((e) => setError(String(e)));
   }, [overlayOpen, error, data?.activeAccount, blocked]);
   return (
@@ -469,6 +477,7 @@ export function App() {
         >
           <Palette
             accounts={accounts}
+            workspaces={data?.settings.workspaces ?? []}
             busy={busy}
             choose={(a) => {
               setPalette(false);
